@@ -1,123 +1,224 @@
-AI-Powered Business Analytics Copilot
+# AI-Powered Business Analytics Copilot
 
-Ask business questions in natural language. The system generates SQL, runs it on Supabase PostgreSQL, creates charts, and summarizes insights.
+**Transform plain English into actionable business insights — instantly.**
 
-Live Demo: ai-analytics-copilot.vercel.app
+Ask a question → SQL is generated → Database is queried → Charts appear → Insights are delivered.
 
-Overview
-Analytics Copilot is an AI-powered business intelligence tool that bridges the gap between natural language and data. Simply type a business question — the system converts it to SQL, executes it against a live Supabase PostgreSQL database, auto-generates a chart, and delivers a narrative business insight.
+---
 
-Features
-FeatureDescriptionNatural Language to SQLAsk questions in plain English; AI generates accurate SQLSupabase PostgreSQLQueries run live on a real e-commerce databaseAuto Chart GenerationCharts are auto-selected based on result shape (Recharts)Narrative Business InsightsHuman-readable summaries of every query result
+## Live Demo
 
-Tech Stack
-LayerTechnologyDatabaseSupabase (PostgreSQL)BackendNext.js API RoutesChartsRechartsAIClaude / GPT (Text-to-SQL + Insights)DeploymentVercelFrontendNext.js, Tailwind CSS
+[https://ai-analytics-copilot.vercel.app](https://ai-analytics-copilot.vercel.app)
 
-Installation & Setup
-Prerequisites
+---
 
-Node.js 18+
-A Supabase account
-An Anthropic or OpenAI API key
+## What This Project Does
 
-1. Clone the repository
-bashgit clone https://github.com/your-username/ai-analytics-copilot.git
+Most analytics tools require SQL knowledge or a data team. This project removes that barrier. A business user types a question in plain English, and the system automatically generates a SQL query, runs it against a real PostgreSQL database, and renders the result as an interactive chart — all within seconds.
+
+---
+
+## Key Features
+
+**Natural Language to SQL**
+Business questions are parsed and converted into optimized PostgreSQL queries without any manual coding.
+
+**Real-Time Database Execution**
+Queries run live against a Supabase PostgreSQL instance, returning actual data — not hardcoded samples.
+
+**Automatic Chart Selection**
+The system detects the shape of the result and picks the right chart type automatically:
+- Bar chart for comparisons
+- Pie chart for category distribution
+- Line chart for time-series trends
+
+**KPI Dashboard**
+Three live metrics load on startup — total revenue, total orders, and total customers.
+
+**AI Insight Generation**
+Each query result is accompanied by a plain-English business insight.
+
+**Fallback Mode**
+When the LLM API quota is unavailable, a rule-based SQL engine handles common queries gracefully, ensuring the app never breaks.
+
+**Full-Stack Single Deployment**
+Frontend and backend are combined in one Next.js project and deployed together on Vercel.
+
+---
+
+## System Architecture
+
+```
+User Question (Natural Language)
+          ↓
+   Next.js Frontend
+          ↓
+  /api/query (API Route)
+          ↓
+   Gemini LLM → SQL   (or fallback rule engine)
+          ↓
+  Supabase PostgreSQL
+          ↓
+   JSON Result Returned
+          ↓
+  Chart + KPI + Insight Rendered
+```
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | Next.js 14, React, Tailwind CSS |
+| Backend | Next.js API Routes |
+| Database | Supabase (PostgreSQL) |
+| AI / LLM | Google Gemini API (with fallback) |
+| Charts | Recharts |
+| Deployment | Vercel |
+| Language | TypeScript |
+
+---
+
+## Database Schema
+
+The project uses a simulated e-commerce database with four tables:
+
+**customers** — id, name, email, city, country, created_at
+
+**products** — id, name, category, price, stock, created_at
+
+**orders** — id, customer_id, order_date, status, total_amount
+
+**order_items** — id, order_id, product_id, quantity, unit_price
+
+---
+
+## Supported Queries (Examples)
+
+- Show total revenue
+- Show revenue by order date
+- Show total sales by category
+- Show orders per customer
+- Which product category made the most sales?
+- Show top customers by revenue
+- dashboard kpi
+
+---
+
+## Local Setup
+
+**1. Clone the repository**
+
+```bash
+git clone https://github.com/Thriguna333/ai-analytics-copilot.git
 cd ai-analytics-copilot
-2. Install dependencies
-bashnpm install
-3. Configure environment variables
-Create a .env.local file in the root directory:
-envNEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+```
+
+**2. Install dependencies**
+
+```bash
+npm install
+```
+
+**3. Configure environment variables**
+
+Create a `.env.local` file:
+
+```
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-ANTHROPIC_API_KEY=your_anthropic_api_key
-4. Set up the database schema
-Run the following SQL in your Supabase SQL editor:
-sqlCREATE TABLE orders (
-  id SERIAL PRIMARY KEY,
-  order_date DATE NOT NULL,
-  customer_id INTEGER,
-  total_amount NUMERIC(10,2),
-  category TEXT,
-  product TEXT
-);
-5. Run locally
-bashnpm run dev
-Open http://localhost:3000 in your browser.
+GEMINI_API_KEY=your_gemini_api_key
+```
 
-Usage
+**4. Run the development server**
 
-Navigate to the Dashboard page.
-Type a business question in the "Ask your data" text area.
-Click Generate Analytics.
-View the auto-generated chart, the SQL used, and the AI insight.
+```bash
+npm run dev
+```
 
-Suggested Questions
+Open `http://localhost:3000`
 
-Show total revenue
-Show revenue by order date
-Show total sales by category
-Show orders per customer
-Which product category made the most sales?
-Show top customers by revenue
+---
 
+## Project Structure
 
-Project Structure
+```
 ai-analytics-copilot/
 ├── app/
-│   ├── page.tsx              # Home / landing page
-│   ├── dashboard/
-│   │   └── page.tsx          # Main analytics dashboard
+│   ├── page.tsx              # Main dashboard UI
 │   └── api/
-│       └── analytics/
-│           └── route.ts      # API route: NL → SQL → results → insight
-├── components/
-│   ├── Chart.tsx             # Recharts wrapper with auto chart selection
-│   ├── QueryInput.tsx        # Natural language input component
-│   └── InsightCard.tsx       # AI insight display
+│       ├── query/
+│       │   └── route.ts      # SQL generation + execution
+│       └── schema/
+│           └── route.ts      # Database schema API
 ├── lib/
-│   ├── supabase.ts           # Supabase client
-│   └── prompt.ts             # SQL generation prompt
-└── .env.local                # Environment variables (not committed)
+│   └── supabase.ts           # Supabase client
+├── .env.local                # Environment variables (not committed)
+└── README.md
+```
 
-API Reference
-POST /api/analytics
-Converts a natural language query to SQL, executes it, and returns results with chart config and insight.
-Request:
-json{ "question": "Show revenue by order date" }
-Response:
-json{
-  "sql": "SELECT order_date, SUM(total_amount) AS revenue FROM orders GROUP BY order_date ORDER BY order_date",
+---
+
+## How the SQL Generation Works
+
+When Gemini API is available:
+
+1. The schema (table names + column names) is passed to the LLM as context
+2. The user's question is sent as a prompt
+3. The LLM returns a SQL SELECT query
+4. The query is validated for safety (no INSERT, UPDATE, DELETE, DROP allowed)
+5. The sanitized query runs on Supabase via a dynamic PostgreSQL function
+
+When the LLM quota is exceeded, the fallback engine handles common patterns using keyword matching.
+
+---
+
+## Security Measures
+
+- Only SELECT queries are allowed — all mutation queries are blocked at the API level
+- Environment variables are stored in Vercel and never committed to GitHub
+- Supabase RLS (Row Level Security) can be enabled for production use
+
+---
+
+## Sample API Response
+
+```json
+{
+  "sql": "SELECT SUM(total_amount) AS total_revenue FROM orders",
   "data": [
-    { "order_date": "2026-01-10", "revenue": 3298 },
-    { "order_date": "2026-03-01", "revenue": 6498 }
+    { "total_revenue": 16892 }
   ],
-  "chartType": "line",
-  "insight": "Revenue by order date has been visualized automatically."
+  "insight": "Based on your query, the system retrieved 1 result highlighting key business patterns."
 }
+```
 
-Deployment
+---
 
-Push your repo to GitHub.
-Import the project in Vercel.
-Set environment variables in Vercel's project settings.
-Click Deploy.
+## Deployment
 
+This project is deployed on Vercel. The Next.js API routes are treated as serverless functions, so both frontend and backend go live in a single deployment.
 
-Roadmap
+Environment variables are configured in Vercel's project settings under Environment Variables.
 
- Multi-table JOIN support
- User authentication & saved queries
- Export charts as PNG/PDF
- Slack / email insight delivery
- Custom schema upload
+---
 
+## Possible Extensions
 
-License
-MIT License
+- Full dynamic LLM querying with any natural language input
+- Authentication system with per-user dashboards
+- Export results as CSV or Excel
+- Chat-style conversational interface
+- Integration with a real business database
 
-Acknowledgements
+---
 
-Supabase — open-source Firebase alternative
-Recharts — composable charting library
-Vercel — zero-config deployment
-Anthropic Claude — AI-powered SQL generation
+## Author
+
+**Thriguna**
+GitHub: [github.com/Thriguna333](https://github.com/Thriguna333)
+
+---
+
+*Built with Next.js, Supabase, Recharts, and Google Gemini. Deployed on Vercel.*
