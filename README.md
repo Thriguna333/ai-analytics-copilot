@@ -48,7 +48,7 @@
 
 ---
 
-##  How It Works
+## 🧠 How It Works
 
 ```mermaid
 graph TD
@@ -58,6 +58,7 @@ C --> D[Supabase PostgreSQL]
 D --> E[Data Returned]
 E --> F[Charts + KPI + Insights]
 ``` id="o3e1c1"
+
 
 ---
 
