@@ -13,7 +13,7 @@
 
 ##  Preview
 
-![Dashboard Preview](https://via.placeholder.com/1200x600?text=AI+Analytics+Copilot+Dashboard)
+![Dashboard Preview] (https://via.placeholder.com/1200x600?text=AI+Analytics+Copilot+Dashboard)
 
 ---
 
@@ -100,3 +100,5 @@ lib/
 ```bash
 git clone https://github.com/Thriguna333/ai-analytics-copilot.git
 cd ai-analytics-copilot
+
+
